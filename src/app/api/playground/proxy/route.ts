@@ -35,6 +35,10 @@ export async function POST(request: Request) {
       'X-Real-IP': clientIp,
       'CF-Connecting-IP': clientIp,
     };
+    const internalProxySecret = process.env['INTERNAL_PROXY_SECRET'];
+    if (internalProxySecret) {
+      headers['X-Internal-Proxy-Secret'] = internalProxySecret;
+    }
 
     // If user is signed in, forward their session token so the API can count
     // usage against their account quota instead of the anonymous IP limit.
