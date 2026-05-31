@@ -51,9 +51,18 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-12 border-t border-zinc-200 pt-8">
+        <div className="mt-12 space-y-3 border-t border-zinc-200 pt-8">
+          <p className="mx-auto max-w-2xl text-center text-xs leading-relaxed text-zinc-500">
+            APIScout is a trading name of Pro Outsource Ltd, a company registered in
+            England and Wales (company no. 16166040). Registered office: Unit 82a James
+            Carter Road, Bury St Edmunds, England, IP28 7DE. Contact:{' '}
+            <a href="mailto:support@apiscout.net" className="underline hover:text-zinc-700">
+              support@apiscout.net
+            </a>
+            .
+          </p>
           <p className="text-center text-sm text-zinc-500">
-            &copy; {new Date().getFullYear()} APIScout. All rights reserved.
+            &copy; {new Date().getFullYear()} Pro Outsource Ltd. All rights reserved.
           </p>
         </div>
       </div>
