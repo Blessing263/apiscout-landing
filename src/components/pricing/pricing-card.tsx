@@ -44,7 +44,7 @@ export function PricingCard({ plan }: PricingCardProps) {
       </ul>
 
       <Link
-        href={plan.name === 'scale' ? 'mailto:sales@apiscout.net' : '/signup'}
+        href="/signup"
         className={`mt-8 block rounded-xl px-6 py-3 text-center text-sm font-semibold transition-all ${
           plan.featured
             ? 'bg-zinc-900 text-white hover:bg-zinc-800'

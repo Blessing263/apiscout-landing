@@ -181,7 +181,7 @@ const ORGANIZED_FORMATS: { label: string; format: DownloadFormat }[] = [
   { label: 'Plain Text (.txt)', format: 'txt' },
 ];
 
-type ErrorCta = 'signup' | 'upgrade' | 'signin' | null;
+type ErrorCta = 'signup' | 'upgrade' | 'signin' | 'buy' | null;
 
 // A 429 can mean two very different things depending on who's calling:
 //   • rate_limited    → anonymous visitor hit the 5/day per-IP limit (signup helps)
@@ -301,7 +301,15 @@ export default function YouTubeTranscriptToolPage() {
       }
 
       if (!res.ok) {
-        if (res.status === 429) {
+        if (res.status === 402) {
+          const available = (data?.error as { details?: { available?: number } } | undefined)?.details?.available;
+          setError(
+            typeof available === 'number'
+              ? `You're out of tokens (${available} left). Top up to keep extracting.`
+              : "You're out of tokens. Top up to keep extracting."
+          );
+          setErrorCta('buy');
+        } else if (res.status === 429) {
           const { message, cta } = classify429(data?.error?.code);
           setError(message);
           setErrorCta(cta);
@@ -348,6 +356,18 @@ export default function YouTubeTranscriptToolPage() {
       });
 
       const data = await res.json();
+
+      if (res.status === 402) {
+        const available = (data?.error as { details?: { available?: number } } | undefined)?.details?.available;
+        setError(
+          typeof available === 'number'
+            ? `You're out of tokens (${available} left). Top up to organize this transcript.`
+            : "You're out of tokens. Top up to organize this transcript."
+        );
+        setErrorCta('buy');
+        setGeneratingOrg(false);
+        return;
+      }
 
       if (res.status === 429) {
         const { message, cta } = classify429(data?.error?.code);
@@ -490,6 +510,14 @@ export default function YouTubeTranscriptToolPage() {
                     className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-red-700 hover:text-red-800"
                   >
                     Sign in again <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                {errorCta === 'buy' && (
+                  <Link
+                    href="/pricing"
+                    className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-red-700 hover:text-red-800"
+                  >
+                    Buy tokens <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
               </div>
