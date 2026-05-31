@@ -1,6 +1,13 @@
 import { PricingInteractive } from '@/components/pricing/pricing-interactive';
 
-export default function PricingPage() {
+interface PricingPageProps {
+  searchParams: Promise<{ checkout?: string }>;
+}
+
+export default async function PricingPage({ searchParams }: PricingPageProps) {
+  const { checkout } = await searchParams;
+  const checkoutStatus = checkout === 'success' || checkout === 'cancelled' ? checkout : undefined;
+
   return (
     <section className="px-6 py-24">
       <div className="mx-auto max-w-7xl">
@@ -16,7 +23,7 @@ export default function PricingPage() {
         </p>
 
         {/* Plans + token packs (interactive: auth-aware Stripe checkout) */}
-        <PricingInteractive />
+        <PricingInteractive checkoutStatus={checkoutStatus} />
 
         {/* FAQ */}
         <div className="mx-auto mt-24 max-w-3xl">

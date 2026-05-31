@@ -1,6 +1,7 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { PLANS, TOKEN_PACKS } from '@three-api/shared';
 import type { PlanInfo } from '@three-api/shared';
 import { PricingCard } from '@/components/pricing/pricing-card';
@@ -8,14 +9,41 @@ import { useCheckout } from '@/components/pricing/use-checkout';
 
 const plans = Object.values(PLANS) as PlanInfo[];
 
+interface PricingInteractiveProps {
+  /** Set from Stripe's return redirect (?checkout=success|cancelled). */
+  checkoutStatus?: 'success' | 'cancelled';
+}
+
 // Interactive pricing surface: subscription plan cards + one-time token packs.
 // Lives in a client component so checkout (auth check → Stripe redirect) can run
 // on click; the page shell (headings, FAQ) stays server-rendered.
-export function PricingInteractive() {
+export function PricingInteractive({ checkoutStatus }: PricingInteractiveProps) {
   const { pendingId, error, start } = useCheckout();
 
   return (
     <>
+      {checkoutStatus === 'success' && (
+        <div className="mx-auto mt-10 max-w-xl rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-center">
+          <p className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-800">
+            <CheckCircle2 className="h-5 w-5" />
+            Payment successful — thank you!
+          </p>
+          <p className="mt-1 text-sm text-emerald-700">
+            Your purchase is being applied now.{' '}
+            <Link href="/account" className="font-semibold underline">
+              Go to your account
+            </Link>{' '}
+            to see your plan and API keys.
+          </p>
+        </div>
+      )}
+
+      {checkoutStatus === 'cancelled' && (
+        <div className="mx-auto mt-10 max-w-xl rounded-xl border border-zinc-200 bg-zinc-50 px-5 py-3 text-center text-sm text-zinc-600">
+          Checkout cancelled — no charge was made. You can pick a plan whenever you&apos;re ready.
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"

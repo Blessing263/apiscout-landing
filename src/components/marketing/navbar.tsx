@@ -114,7 +114,12 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {isLoggedIn ? (
             <>
-              <span className="text-sm font-medium text-zinc-400">Signed in</span>
+              <Link
+                href="/account"
+                className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900"
+              >
+                Account
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -182,8 +187,12 @@ export function Navbar() {
           <div className="mt-3 flex flex-col gap-2 border-t border-zinc-200 pt-4">
             {isLoggedIn ? (
               <>
-                <Link href="/dashboard" className="text-sm font-medium text-zinc-600">
-                  Dashboard
+                <Link
+                  href="/account"
+                  className="text-sm font-medium text-zinc-600"
+                  onClick={() => setOpen(false)}
+                >
+                  Account
                 </Link>
                 <button
                   type="button"

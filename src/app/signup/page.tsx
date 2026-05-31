@@ -5,6 +5,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { GoogleSignInButton } from '@/components/auth/google-signin-button';
 
+// Where to go after sign-up. Honours a ?next= same-site path (the pricing/account
+// flows redirect here) and rejects anything else to avoid open redirects.
+function postAuthDestination(): string {
+  if (typeof window === 'undefined') return '/';
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (next && next.startsWith('/') && !next.startsWith('//')) return next;
+  return '/';
+}
+
 export default function SignupPage() {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -52,7 +61,7 @@ export default function SignupPage() {
       }
 
       window.dispatchEvent(new Event('apiscout:auth-change'));
-      router.push('/');
+      router.push(postAuthDestination());
       router.refresh();
     } catch {
       setError('Network error. Please try again.');
@@ -82,7 +91,7 @@ export default function SignupPage() {
       }
 
       window.dispatchEvent(new Event('apiscout:auth-change'));
-      router.push('/');
+      router.push(postAuthDestination());
       router.refresh();
     } catch {
       setError('Network error. Please try again.');

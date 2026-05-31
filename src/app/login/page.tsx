@@ -22,6 +22,17 @@ async function fetchCsrfToken(): Promise<string | null> {
   }
 }
 
+// Where to go after a successful sign-in. Honours a ?next= path (e.g. the
+// pricing/account flows redirect here), but only same-site absolute paths to
+// avoid open redirects. Read from window at call time so the page stays static
+// (no useSearchParams Suspense boundary required).
+function postAuthDestination(): string {
+  if (typeof window === 'undefined') return '/';
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (next && next.startsWith('/') && !next.startsWith('//')) return next;
+  return '/';
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -63,7 +74,7 @@ export default function LoginPage() {
       }
 
       window.dispatchEvent(new Event('apiscout:auth-change'));
-      router.push('/');
+      router.push(postAuthDestination());
       router.refresh();
     } catch {
       setError('Network error. Please try again.');
@@ -93,7 +104,7 @@ export default function LoginPage() {
       }
 
       window.dispatchEvent(new Event('apiscout:auth-change'));
-      router.push('/');
+      router.push(postAuthDestination());
       router.refresh();
     } catch {
       setError('Network error. Please try again.');
