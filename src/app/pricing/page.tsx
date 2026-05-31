@@ -1,9 +1,4 @@
-import Link from 'next/link';
-import { PLANS, TOKEN_PACKS } from '@three-api/shared';
-import type { PlanInfo } from '@three-api/shared';
-import { PricingCard } from '@/components/pricing/pricing-card';
-
-const plans = Object.values(PLANS) as PlanInfo[];
+import { PricingInteractive } from '@/components/pricing/pricing-interactive';
 
 export default function PricingPage() {
   return (
@@ -20,47 +15,8 @@ export default function PricingPage() {
           No account needed for 5 free transcripts a day. Create a free account for 25 tokens every month.
         </p>
 
-        {/* Subscription plans */}
-        <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {plans.map((plan) => (
-            <PricingCard key={plan.name} plan={plan} />
-          ))}
-        </div>
-
-        {/* One-time top-up packs */}
-        <div className="mx-auto mt-24 max-w-5xl">
-          <h2 className="text-center text-2xl font-bold text-zinc-900">Need more? Top up anytime</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-zinc-600">
-            One-time token packs that <span className="font-medium text-zinc-800">never expire</span> and
-            stack on top of your monthly plan. Great for occasional spikes without upgrading.
-          </p>
-
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
-            {TOKEN_PACKS.map((pack) => (
-              <div key={pack.id} className="rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-                <h3 className="text-lg font-semibold text-zinc-900">{pack.label}</h3>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold text-zinc-900">{pack.priceLabel}</span>
-                </div>
-                <p className="mt-2 text-sm text-zinc-600">
-                  {pack.tokens.toLocaleString()} tokens
-                </p>
-                <p className="mt-1 text-xs text-zinc-400">
-                  ${(pack.priceUsd / pack.tokens).toFixed(3)} / token
-                </p>
-                <Link
-                  href="/signup"
-                  className="mt-6 block rounded-xl border border-zinc-300 px-6 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:border-zinc-400"
-                >
-                  Get {pack.tokens.toLocaleString()} tokens
-                </Link>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-center text-xs text-zinc-400">
-            Buy top-up packs from your dashboard after signing in.
-          </p>
-        </div>
+        {/* Plans + token packs (interactive: auth-aware Stripe checkout) */}
+        <PricingInteractive />
 
         {/* FAQ */}
         <div className="mx-auto mt-24 max-w-3xl">

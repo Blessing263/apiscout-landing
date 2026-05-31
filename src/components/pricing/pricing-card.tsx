@@ -1,12 +1,25 @@
+'use client';
+
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import type { PlanInfo } from '@three-api/shared';
 
 interface PricingCardProps {
   plan: PlanInfo;
+  pending?: boolean;
+  /** Invoked for paid plans. The free plan always links to signup. */
+  onChoose?: () => void;
 }
 
-export function PricingCard({ plan }: PricingCardProps) {
+export function PricingCard({ plan, pending = false, onChoose }: PricingCardProps) {
+  const isPaid = plan.name === 'starter' || plan.name === 'pro' || plan.name === 'scale';
+
+  const ctaClasses = `mt-8 flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-center text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+    plan.featured
+      ? 'bg-zinc-900 text-white hover:bg-zinc-800'
+      : 'border border-zinc-300 text-zinc-700 hover:border-zinc-400'
+  }`;
+
   return (
     <div
       className={`relative rounded-2xl border p-8 ${
@@ -43,16 +56,16 @@ export function PricingCard({ plan }: PricingCardProps) {
         ))}
       </ul>
 
-      <Link
-        href="/signup"
-        className={`mt-8 block rounded-xl px-6 py-3 text-center text-sm font-semibold transition-all ${
-          plan.featured
-            ? 'bg-zinc-900 text-white hover:bg-zinc-800'
-            : 'border border-zinc-300 text-zinc-700 hover:border-zinc-400'
-        }`}
-      >
-        {plan.ctaLabel}
-      </Link>
+      {isPaid ? (
+        <button type="button" onClick={onChoose} disabled={pending} className={ctaClasses}>
+          {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+          {pending ? 'Starting checkout…' : plan.ctaLabel}
+        </button>
+      ) : (
+        <Link href="/signup" className={ctaClasses}>
+          {plan.ctaLabel}
+        </Link>
+      )}
     </div>
   );
 }
