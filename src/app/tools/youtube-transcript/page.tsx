@@ -217,6 +217,8 @@ export default function YouTubeTranscriptToolPage() {
   const [errorCta, setErrorCta] = useState<ErrorCta>(null);
   // null = auth state not yet determined; true/false once /api/auth/me responds.
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  // null = unknown or token billing not yet enabled; number = available tokens.
+  const [walletAvailable, setWalletAvailable] = useState<number | null>(null);
   const [tab, setTab] = useState<'raw' | 'organized'>('raw');
   const [copied, setCopied] = useState('');
   const [generatingOrg, setGeneratingOrg] = useState(false);
@@ -232,8 +234,23 @@ export default function YouTubeTranscriptToolPage() {
       .then((res) => res.json())
       .then((data) => { if (!cancelled) setSignedIn(data?.authenticated === true); })
       .catch(() => { if (!cancelled) setSignedIn(false); });
+    fetch('/api/wallet', { credentials: 'include' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled) setWalletAvailable(data?.enabled && data?.balance ? data.balance.available : null);
+      })
+      .catch(() => {});
     return () => { cancelled = true; };
   }, []);
+
+  // Re-read the balance after a spend so the pill stays accurate.
+  async function refreshWallet() {
+    try {
+      const res = await fetch('/api/wallet', { credentials: 'include' });
+      const data = await res.json();
+      setWalletAvailable(data?.enabled && data?.balance ? data.balance.available : null);
+    } catch { /* non-fatal */ }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -327,6 +344,7 @@ export default function YouTubeTranscriptToolPage() {
       }
 
       setResult(data as { transcript: string; title: string | null; video_id: string });
+      void refreshWallet();
     } catch (err) {
       clearTimeout(timeoutId);
       const msg = err instanceof Error ? err.message : String(err);
@@ -380,6 +398,7 @@ export default function YouTubeTranscriptToolPage() {
       if (res.ok && data.organized) {
         setOrganized(data.organized);
         setTab('organized');
+        void refreshWallet();
       } else if (res.ok && !data.organized) {
         setError('AI organization is temporarily unavailable. Please try again later.');
         setErrorCta(null);
@@ -461,6 +480,12 @@ export default function YouTubeTranscriptToolPage() {
           <p className="mt-3 text-sm text-zinc-400">
             <Zap className="inline h-3.5 w-3.5" /> 5 free transcripts per day. No account needed.
           </p>
+          {walletAvailable !== null && (
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
+              <Zap className="h-3.5 w-3.5" />
+              {walletAvailable.toLocaleString()} token{walletAvailable === 1 ? '' : 's'} available
+            </p>
+          )}
         </div>
       </section>
 
