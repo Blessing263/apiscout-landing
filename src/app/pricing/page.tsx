@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import { PricingInteractive } from '@/components/pricing/pricing-interactive';
+
+export const metadata: Metadata = {
+  title: 'Pricing — Token-Based Plans from Free to Scale',
+  description:
+    'Free plan with 25 tokens/month. Paid plans from $15/month. One-time top-up packs from $5. One token = one transcript. No hidden fees.',
+  alternates: { canonical: 'https://apiscout.net/pricing' },
+};
 
 interface PricingPageProps {
   searchParams: Promise<{ checkout?: string }>;

@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Error Codes Reference — All API Error Codes",
+  description: "Complete list of all error codes returned by the APIScout API with descriptions and common resolutions.",
+  alternates: { canonical: `https://apiscout.net/docs/error-codes` },
+};
 export default function ErrorCodesPage() {
   return (
     <div className="prose max-w-none">

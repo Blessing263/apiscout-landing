@@ -1,5 +1,13 @@
 import { Search, Code, FileJson, Globe, Map } from 'lucide-react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Site Audit API — Test Any Website's Technology Stack & SEO",
+  description: "Detect 100+ technologies, extract SEO metadata, parse structured data, and discover robots.txt directives from any public URL.",
+  alternates: { canonical: `https://apiscout.net/products/site-audit` },
+};
+
 const features = [
   { icon: Code, title: 'Technology detection', description: 'Identifies frameworks, CMS, analytics, CDNs, and 100+ other technologies powering any website.' },
   { icon: Globe, title: 'SEO metadata extraction', description: 'Extracts title, description, Open Graph tags, Twitter cards, and canonical URLs.' },

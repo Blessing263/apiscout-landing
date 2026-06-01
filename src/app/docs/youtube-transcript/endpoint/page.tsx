@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "YouTube Transcript Endpoint — POST /v1/youtube/transcript",
+  description: "Complete reference for the YouTube transcript API endpoint. Request and response formats, rate limits, error codes, and code examples.",
+  alternates: { canonical: `https://apiscout.net/docs/youtube-transcript/endpoint` },
+};
 export default function YouTubeTranscriptEndpointPage() {
   return (
     <div className="prose max-w-none">

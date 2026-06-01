@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Authentication — API Keys & Bearer Tokens",
+  description: "How to authenticate with the APIScout API using Bearer tokens. Create, manage, and rotate API keys for production use.",
+  alternates: { canonical: `https://apiscout.net/docs/getting-started/authentication` },
+};
 export default function AuthenticationPage() {
   return (
     <div className="prose max-w-none">

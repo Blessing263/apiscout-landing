@@ -1,5 +1,13 @@
 import { Shield, Mail, Globe, Database, Zap } from 'lucide-react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Signup Risk API — Stop Fake Accounts Before They Register",
+  description: "Detect disposable domains, role accounts, fake emails, datacenter IPs, and VPNs. Get a 0–100 fraud risk score with allow/review/block recommendations.",
+  alternates: { canonical: `https://apiscout.net/products/signup-risk` },
+};
+
 const features = [
   { icon: Mail, title: 'Disposable email detection', description: 'Catches 85+ disposable email domains including guerrillamail, mailinator, and temporary addresses.' },
   { icon: Shield, title: 'Role account detection', description: 'Flags admin@, info@, support@ and 50+ other role-based account patterns.' },

@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Rendering API — Screenshot & PDF Documentation",
+  description: "API reference for the rendering product. Queue screenshot and PDF render jobs, poll status, and stream results. Viewport, paper size, and wait-until options.",
+  alternates: { canonical: `https://apiscout.net/docs/rendering` },
+};
 export default function RenderingOverviewPage() {
   return (
     <div className="prose max-w-none">

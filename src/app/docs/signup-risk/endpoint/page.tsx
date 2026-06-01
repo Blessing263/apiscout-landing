@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Signup Risk Endpoint — POST /v1/signup-risk/check",
+  description: "Complete reference for the signup risk API endpoint. Request fields, response signals, risk score meaning, rate limits, and code examples.",
+  alternates: { canonical: `https://apiscout.net/docs/signup-risk/endpoint` },
+};
 export default function SignupRiskEndpointPage() {
   return (
     <div className="prose max-w-none">

@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "PDF Rendering — POST /v1/render/pdf",
+  description: "API reference for the PDF render endpoint. Print-ready PDFs with configurable paper size, margins, and background printing.",
+  alternates: { canonical: `https://apiscout.net/docs/rendering/pdf` },
+};
 export default function PdfEndpointPage() {
   return (
     <div className="prose max-w-none">

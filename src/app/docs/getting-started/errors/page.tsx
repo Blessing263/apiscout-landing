@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Error Handling — HTTP Status Codes & Error Payloads",
+  description: "HTTP status codes and error response formats used by the APIScout API. Structured error bodies with codes, messages, and request IDs.",
+  alternates: { canonical: `https://apiscout.net/docs/getting-started/errors` },
+};
 export default function ErrorHandlingPage() {
   return (
     <div className="prose max-w-none">

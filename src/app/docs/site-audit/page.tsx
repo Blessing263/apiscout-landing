@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Site Audit API — Documentation & Endpoint Reference",
+  description: "API reference for the site audit product. Check a URL's technology stack, SEO metadata, robots.txt, and structured data in one request.",
+  alternates: { canonical: `https://apiscout.net/docs/site-audit` },
+};
 export default function SiteAuditOverviewPage() {
   return (
     <div className="prose max-w-none">

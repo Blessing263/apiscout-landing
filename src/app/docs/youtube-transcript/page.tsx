@@ -1,5 +1,13 @@
 import Link from 'next/link';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "YouTube Transcript API — Extract & AI-Organize Video Transcripts",
+  description: "API reference for the YouTube transcript product. Extract raw transcripts and AI-organize them with DeepSeek. No authentication required for the public endpoint.",
+  alternates: { canonical: `https://apiscout.net/docs/youtube-transcript` },
+};
+
 export default function YouTubeTranscriptDocsPage() {
   return (
     <div className="prose max-w-none">

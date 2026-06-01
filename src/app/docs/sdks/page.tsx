@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "SDKs & Code Examples",
+  description: "Language guides and code examples for the APIScout API. cURL, Node.js, Python, and more — copy-paste ready for every endpoint.",
+  alternates: { canonical: `https://apiscout.net/docs/sdks` },
+};
 export default function SdksPage() {
   return (
     <div className="prose max-w-none">

@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import { Film, Shield, Image, Search, Zap, Terminal, ArrowRight } from 'lucide-react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "API Products — YouTube Transcripts, Signup Risk, Rendering, Site Audit",
+  description: "Four developer APIs in one platform. Extract YouTube transcripts, score signup fraud, capture screenshots and PDFs, and audit any website.",
+  alternates: { canonical: `https://apiscout.net/products` },
+};
+
 const consumerTools = [
   { href: '/tools/youtube-transcript', icon: Film, title: 'YouTube Transcript Tool', desc: 'Paste a YouTube link and get the transcript instantly. No sign-up, no API key — just the text. AI-organized notes included.', color: 'text-red-600 bg-red-50', badge: 'No sign-up needed', cta: 'Try it free' },
 ];

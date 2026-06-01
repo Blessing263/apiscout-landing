@@ -1,5 +1,13 @@
 import Link from 'next/link';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Blog — APIScout Updates & Guides",
+  description: "Product updates, API guides, and technical articles from the APIScout team.",
+  alternates: { canonical: `https://apiscout.net/blog` },
+};
+
 const posts = [
   {
     slug: 'introducing-three-api',

@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Risk Score Guide — Understanding the 0–100 Fraud Score",
+  description: "How the signup risk score is calculated. Disposable, free provider, role account, MX validation, and IP signal weights explained.",
+  alternates: { canonical: `https://apiscout.net/docs/signup-risk/risk-score-guide` },
+};
 export default function RiskScoreGuidePage() {
   return (
     <div className="prose max-w-none">

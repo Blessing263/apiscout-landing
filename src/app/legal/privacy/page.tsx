@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "APIScout privacy policy. What data we collect, how we use it, payment processing via Stripe, data retention, and your rights.",
+  alternates: { canonical: `https://apiscout.net/legal/privacy` },
+};
 export default function PrivacyPage() {
   return (
     <section className="px-6 py-24">

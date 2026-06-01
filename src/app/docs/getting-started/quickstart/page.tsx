@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Quickstart — Your First API Call in 5 Minutes",
+  description: "Get your first APIScout API call working in under five minutes. Sign up, create an API key, and make a request with cURL or Node.js.",
+  alternates: { canonical: `https://apiscout.net/docs/getting-started/quickstart` },
+};
 export default function QuickstartPage() {
   return (
     <div className="prose max-w-none">

@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: "APIScout terms of service. Usage terms, API key responsibilities, rate limits, billing, cancellation policy, and liability.",
+  alternates: { canonical: `https://apiscout.net/legal/terms` },
+};
 export default function TermsPage() {
   return (
     <section className="px-6 py-24">

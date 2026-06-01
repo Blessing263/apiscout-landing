@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import { ArrowRight, Film, Shield, Image, Search } from 'lucide-react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Documentation — API Reference for YouTube Transcript, Signup Risk, Rendering & Site Audit",
+  description: "Complete API documentation for the APIScout platform. Endpoint references, request and response schemas, and code examples for every product.",
+  alternates: { canonical: `https://apiscout.net/docs` },
+};
+
 export default function DocsIndexPage() {
   return (
     <div>

@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Screenshot Rendering — POST /v1/render/screenshot",
+  description: "API reference for the screenshot render endpoint. Full-page or viewport captures in PNG or JPEG with custom device scale factors.",
+  alternates: { canonical: `https://apiscout.net/docs/rendering/screenshot` },
+};
 export default function ScreenshotEndpointPage() {
   return (
     <div className="prose max-w-none">

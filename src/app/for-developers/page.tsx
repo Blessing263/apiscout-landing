@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import { Terminal, Key, BookOpen, Code, Shield, Image, Search, Film, ArrowRight, Zap, BarChart3, CreditCard } from 'lucide-react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "For Developers — API Docs, SDKs & Quickstart",
+  description: "Everything developers need: REST API reference, rate limits, error codes, authentication guide, code examples in multiple languages, and an interactive playground.",
+  alternates: { canonical: `https://apiscout.net/for-developers` },
+};
+
 const apis = [
   { icon: Film, title: 'YouTube Transcript', desc: 'Extract and organize transcripts from any YouTube video.', href: '/docs/youtube-transcript', color: 'text-red-600 bg-red-50' },
   { icon: Shield, title: 'Signup Risk', desc: 'Score every signup for fraud risk with email and IP intelligence.', href: '/docs/signup-risk', color: 'text-blue-600 bg-blue-50' },

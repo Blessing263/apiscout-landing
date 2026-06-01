@@ -1,5 +1,13 @@
 import { Image, Monitor, FileText, Clock, Maximize } from 'lucide-react';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Rendering API — Screenshots & PDFs at Scale",
+  description: "Capture pixel-perfect screenshots at up to 4K and generate print-ready PDFs from any URL. Custom viewports, network-idle waiting, self-hosted.",
+  alternates: { canonical: `https://apiscout.net/products/rendering` },
+};
+
 const features = [
   { icon: Monitor, title: 'Pixel-perfect screenshots', description: 'Capture full-page or viewport screenshots at up to 4K resolution with custom device scale factors.' },
   { icon: FileText, title: 'PDF generation', description: 'Convert any URL to a print-ready PDF with configurable paper size, margins, and background printing.' },

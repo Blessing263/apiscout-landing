@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Acceptable Use Policy",
+  description: "APIScout acceptable use policy. Prohibited uses, content restrictions, and reporting abuse.",
+  alternates: { canonical: `https://apiscout.net/legal/acceptable-use` },
+};
 export default function AcceptableUsePage() {
   return (
     <section className="px-6 py-24">

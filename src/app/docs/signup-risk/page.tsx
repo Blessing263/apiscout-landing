@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Signup Risk API — Documentation & Endpoint Reference",
+  description: "API reference for signup risk scoring. Check emails and IPs for fraud signals — disposable domains, role accounts, MX records, IP intel, and risk scoring.",
+  alternates: { canonical: `https://apiscout.net/docs/signup-risk` },
+};
 export default function SignupRiskOverviewPage() {
   return (
     <div className="prose max-w-none">

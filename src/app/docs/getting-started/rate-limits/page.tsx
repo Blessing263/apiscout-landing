@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Rate Limits — How Request Throttling Works",
+  description: "Rate-limit policies by API product and plan. Header fields (X-RateLimit-*), retry-after semantics, and how to handle 429 responses.",
+  alternates: { canonical: `https://apiscout.net/docs/getting-started/rate-limits` },
+};
 export default function RateLimitsPage() {
   return (
     <div className="prose max-w-none">

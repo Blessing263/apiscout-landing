@@ -1,3 +1,11 @@
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "Introducing APIScout: One Platform for Signup Risk, Rendering, and Site Audits",
+  description: "Launch announcement: APIScout brings YouTube transcript extraction, signup risk scoring, website rendering, and site auditing into a single API platform.",
+  alternates: { canonical: `https://apiscout.net/blog/introducing-three-api` },
+};
 export default function BlogPostPage() {
   return (
     <div className="prose mx-auto max-w-3xl px-6 py-24">
