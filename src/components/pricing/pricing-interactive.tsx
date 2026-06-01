@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { PLANS, TOKEN_PACKS } from '@three-api/shared';
@@ -19,6 +20,17 @@ interface PricingInteractiveProps {
 // on click; the page shell (headings, FAQ) stays server-rendered.
 export function PricingInteractive({ checkoutStatus }: PricingInteractiveProps) {
   const { pendingId, error, start } = useCheckout();
+
+  // Fire a purchase conversion event when the user returns from a successful
+  // Stripe checkout (only once, even if the component re-renders).
+  useEffect(() => {
+    if (checkoutStatus !== 'success') return;
+    try {
+      const w = window as unknown as Record<string, unknown>;
+      const fn = w.apiscout_track_conversion;
+      if (typeof fn === 'function') fn('purchase');
+    } catch { /* analytics must never break the UI */ }
+  }, [checkoutStatus]);
 
   return (
     <>

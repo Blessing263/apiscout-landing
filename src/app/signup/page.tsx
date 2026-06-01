@@ -14,6 +14,15 @@ function postAuthDestination(): string {
   return '/';
 }
 
+/** Fire a conversion event if gtag is loaded (consent was given). Safe no-op otherwise. */
+function trackSignup() {
+  try {
+    const w = window as unknown as Record<string, unknown>;
+    const fn = w.apiscout_track_conversion;
+    if (typeof fn === 'function') fn('signup');
+  } catch { /* analytics must never break the user flow */ }
+}
+
 export default function SignupPage() {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -61,6 +70,7 @@ export default function SignupPage() {
       }
 
       window.dispatchEvent(new Event('apiscout:auth-change'));
+      trackSignup();
       router.push(postAuthDestination());
       router.refresh();
     } catch {
@@ -91,6 +101,7 @@ export default function SignupPage() {
       }
 
       window.dispatchEvent(new Event('apiscout:auth-change'));
+      trackSignup();
       router.push(postAuthDestination());
       router.refresh();
     } catch {

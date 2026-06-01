@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { Navbar } from '@/components/marketing/navbar';
 import { Footer } from '@/components/marketing/footer';
 import { JsonLd } from '@/components/marketing/json-ld';
+import { CookieConsent } from '@/components/analytics/cookie-consent';
+import { GoogleTag } from '@/components/analytics/google-tag';
 import './globals.css';
 
 const geistSans = Geist({
@@ -48,8 +50,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <Navbar />
         <JsonLd />
+        <GoogleTag />
         <main className="min-h-screen">{children}</main>
         <Footer />
+        <CookieConsent />
       </body>
     </html>
   );
