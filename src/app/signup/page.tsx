@@ -34,12 +34,27 @@ export default function SignupPage() {
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
 
   useEffect(() => {
-    const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/);
-    if (match?.[1]) setCsrfToken(match[1].trim());
-    fetch('/api/auth/csrf', { credentials: 'include' })
-      .then((res) => res.json())
-      .then((data: { token: string }) => setCsrfToken(data.token))
-      .catch(() => {});
+    let active = true;
+    // Await before any setState so this effect never sets state synchronously
+    // (react-hooks/set-state-in-effect). Prefer a freshly minted server token,
+    // falling back to an existing cookie value.
+    void (async () => {
+      let fetched: string | null = null;
+      try {
+        const res = await fetch('/api/auth/csrf', { credentials: 'include' });
+        const data = (await res.json()) as { token: string };
+        fetched = data.token;
+      } catch {
+        fetched = null;
+      }
+      if (!active) return;
+      const cookie = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/)?.[1]?.trim() ?? null;
+      const token = fetched ?? cookie;
+      if (token) setCsrfToken(token);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -118,7 +133,7 @@ export default function SignupPage() {
             A
           </Link>
           <h1 className="mt-4 text-2xl font-bold text-zinc-900">Create your account</h1>
-          <p className="mt-1 text-sm text-zinc-600">Start with 100 free checks per month</p>
+          <p className="mt-1 text-sm text-zinc-600">Start with 25 free tokens every month</p>
         </div>
 
         <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6">

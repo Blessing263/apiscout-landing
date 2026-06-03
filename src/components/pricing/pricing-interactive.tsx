@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { PLANS, TOKEN_PACKS } from '@three-api/shared';
@@ -20,6 +20,26 @@ interface PricingInteractiveProps {
 // on click; the page shell (headings, FAQ) stays server-rendered.
 export function PricingInteractive({ checkoutStatus }: PricingInteractiveProps) {
   const { pendingId, error, start } = useCheckout();
+  // Track the signed-in user's current plan so the matching card can show a
+  // "Your current plan" badge and disable re-purchase. Null = unknown (loading
+  // or anonymous).
+  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/wallet', { credentials: 'include' })
+      .then((r) => r.json().catch(() => null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.authenticated && typeof data.plan === 'string') {
+          setCurrentPlan(data.plan);
+        }
+      })
+      .catch(() => { /* non-fatal */ });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Fire a purchase conversion event when the user returns from a successful
   // Stripe checkout (only once, even if the component re-renders).
@@ -72,6 +92,7 @@ export function PricingInteractive({ checkoutStatus }: PricingInteractiveProps) 
             key={plan.name}
             plan={plan}
             pending={pendingId === `plan:${plan.name}`}
+            isCurrent={currentPlan !== null && currentPlan === plan.name}
             onChoose={() => {
               if (plan.name === 'starter' || plan.name === 'pro' || plan.name === 'scale') {
                 void start(`plan:${plan.name}`, { kind: 'plan', plan: plan.name });

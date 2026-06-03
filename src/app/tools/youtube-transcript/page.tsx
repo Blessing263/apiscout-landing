@@ -5,6 +5,7 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Film, Copy, Check, Loader2, FileText, Sparkles, Download, ArrowRight, Zap, ChevronDown } from 'lucide-react';
+import { classify429, type ErrorCta } from './cta-message';
 
 function toSrt(text: string): string {
   const lines = text.split('\n').filter((l) => l.trim());
@@ -181,33 +182,6 @@ const ORGANIZED_FORMATS: { label: string; format: DownloadFormat }[] = [
   { label: 'Plain Text (.txt)', format: 'txt' },
 ];
 
-type ErrorCta = 'signup' | 'upgrade' | 'signin' | 'buy' | null;
-
-// A 429 can mean two very different things depending on who's calling:
-//   • rate_limited    → anonymous visitor hit the 5/day per-IP limit (signup helps)
-//   • quota_exceeded  → signed-in account used its monthly quota (upgrade helps)
-//   • billing_past_due→ signed-in account with an overdue invoice (fix billing)
-// The API distinguishes them via error.code; surface the right message + CTA.
-function classify429(errorCode: string | undefined): { message: string; cta: Exclude<ErrorCta, null> } {
-  if (errorCode === 'quota_exceeded') {
-    return {
-      message: "You've used your full monthly transcript quota. Upgrade your plan for more.",
-      cta: 'upgrade',
-    };
-  }
-  if (errorCode === 'billing_past_due') {
-    return {
-      message: 'Your billing is past due. Update your payment method to keep extracting transcripts.',
-      cta: 'upgrade',
-    };
-  }
-  // rate_limited (or anything unexpected) → treat as the anonymous daily limit.
-  return {
-    message: 'You have used all 5 free transcripts today. Create a free account for 25 more per month.',
-    cta: 'signup',
-  };
-}
-
 export default function YouTubeTranscriptToolPage() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -224,6 +198,9 @@ export default function YouTubeTranscriptToolPage() {
   const [generatingOrg, setGeneratingOrg] = useState(false);
   const [showFormats, setShowFormats] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // Transient announcement shown after a successful extract/organize so the user
+  // sees their token count move. Auto-clears after a few seconds.
+  const [justSpent, setJustSpent] = useState<{ remaining: number } | null>(null);
 
   // Record auth state on load. The transcript proxy authenticates via the same
   // httpOnly `session` cookie that /api/auth/me reads, so this is a reliable
@@ -327,7 +304,7 @@ export default function YouTubeTranscriptToolPage() {
           );
           setErrorCta('buy');
         } else if (res.status === 429) {
-          const { message, cta } = classify429(data?.error?.code);
+          const { message, cta } = classify429(data?.error?.code, signedIn === true);
           setError(message);
           setErrorCta(cta);
         } else if (data?.error?.code === 'transcript_unavailable') {
@@ -335,7 +312,7 @@ export default function YouTubeTranscriptToolPage() {
         } else if (data?.error?.code === 'invalid_video') {
           setError('That doesn\'t look like a valid YouTube URL.');
         } else if (data?.error?.code === 'upstream_unavailable') {
-          setError('YouTube is temporarily rate-limiting us. Please try again in a moment.');
+          setError('YouTube is temporarily blocking transcript access for this video. Please try again in a moment.');
         } else {
           setError(data?.error?.message ?? 'Failed to extract transcript. Make sure the video has captions available.');
         }
@@ -344,7 +321,19 @@ export default function YouTubeTranscriptToolPage() {
       }
 
       setResult(data as { transcript: string; title: string | null; video_id: string });
-      void refreshWallet();
+      void refreshWallet().then(() => {
+        // Announce the new balance so the user sees their token spend register.
+        fetch('/api/wallet', { credentials: 'include' })
+          .then((r) => r.json())
+          .then((d) => {
+            const remaining = d?.balance?.available;
+            if (typeof remaining === 'number') {
+              setJustSpent({ remaining });
+              setTimeout(() => setJustSpent(null), 4000);
+            }
+          })
+          .catch(() => { /* non-fatal */ });
+      });
     } catch (err) {
       clearTimeout(timeoutId);
       const msg = err instanceof Error ? err.message : String(err);
@@ -388,7 +377,7 @@ export default function YouTubeTranscriptToolPage() {
       }
 
       if (res.status === 429) {
-        const { message, cta } = classify429(data?.error?.code);
+        const { message, cta } = classify429(data?.error?.code, signedIn === true);
         setError(message);
         setErrorCta(cta);
         setGeneratingOrg(false);
@@ -398,7 +387,18 @@ export default function YouTubeTranscriptToolPage() {
       if (res.ok && data.organized) {
         setOrganized(data.organized);
         setTab('organized');
-        void refreshWallet();
+        void refreshWallet().then(() => {
+          fetch('/api/wallet', { credentials: 'include' })
+            .then((r) => r.json())
+            .then((d) => {
+              const remaining = d?.balance?.available;
+              if (typeof remaining === 'number') {
+                setJustSpent({ remaining });
+                setTimeout(() => setJustSpent(null), 4000);
+              }
+            })
+            .catch(() => { /* non-fatal */ });
+        });
       } else if (res.ok && !data.organized) {
         setError('AI organization is temporarily unavailable. Please try again later.');
         setErrorCta(null);
@@ -477,13 +477,23 @@ export default function YouTubeTranscriptToolPage() {
             Paste a YouTube link and get the full transcript instantly. Organize it with AI, then export
             to Markdown, Word, PDF, SRT, or VTT — no sign-up, no API key.
           </p>
-          <p className="mt-3 text-sm text-zinc-400">
-            <Zap className="inline h-3.5 w-3.5" /> 5 free transcripts per day. No account needed.
-          </p>
-          {walletAvailable !== null && (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
+          {walletAvailable === null ? (
+            // Auth/wallet still loading or token enforcement is disabled — show the
+            // anonymous marketing line so the page isn't empty.
+            <p className="mt-3 text-sm text-zinc-400">
+              <Zap className="inline h-3.5 w-3.5" /> 5 free transcripts per day. No account needed.
+            </p>
+          ) : (
+            <p
+              className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+                justSpent ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'
+              }`}
+            >
               <Zap className="h-3.5 w-3.5" />
-              {walletAvailable.toLocaleString()} token{walletAvailable === 1 ? '' : 's'} available
+              {(justSpent?.remaining ?? walletAvailable).toLocaleString()} token{(justSpent?.remaining ?? walletAvailable) === 1 ? '' : 's'} available
+              <span className={`ml-1 text-xs font-normal ${justSpent ? 'text-amber-700/70' : 'text-emerald-600/70'}`}>
+                {justSpent ? '· just spent 1 token' : '· refreshes monthly'}
+              </span>
             </p>
           )}
         </div>
@@ -515,7 +525,7 @@ export default function YouTubeTranscriptToolPage() {
                 <p className="text-sm text-red-700">{error}</p>
                 {errorCta === 'signup' && (
                   <Link
-                    href="/signup"
+                    href="/signup?next=/tools/youtube-transcript"
                     className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-red-700 hover:text-red-800"
                   >
                     Create free account <ArrowRight className="h-3.5 w-3.5" />
@@ -531,7 +541,7 @@ export default function YouTubeTranscriptToolPage() {
                 )}
                 {errorCta === 'signin' && (
                   <Link
-                    href="/login"
+                    href="/login?next=/tools/youtube-transcript"
                     className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-red-700 hover:text-red-800"
                   >
                     Sign in again <ArrowRight className="h-3.5 w-3.5" />
@@ -648,26 +658,51 @@ export default function YouTubeTranscriptToolPage() {
             </div>
           )}
 
-          <div className="mt-12 rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-white p-8 text-center">
-            <h2 className="text-xl font-bold text-zinc-900">Need more than 5 transcripts per day?</h2>
-            <p className="mt-2 text-zinc-600">
-              Create a free account and get 25 transcripts per month, SRT/VTT export, AI organization, and full API access.
-            </p>
-            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Link
-                href="/signup"
-                className="rounded-xl bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
-              >
-                Create Free Account
-              </Link>
-              <Link
-                href="/products/youtube"
-                className="rounded-xl border border-zinc-300 px-6 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-900"
-              >
-                View API Docs
-              </Link>
+          {signedIn ? (
+            // Signed-in user ran out of tokens (or wants more) — point them at the
+            // top-up packs and account page, not at signup they don't need.
+            <div className="mt-12 rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-white p-8 text-center">
+              <h2 className="text-xl font-bold text-zinc-900">Need more tokens?</h2>
+              <p className="mt-2 text-zinc-600">
+                Top up with a one-time pack, or upgrade to a higher plan for a bigger monthly allowance.
+              </p>
+              <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <Link
+                  href="/pricing"
+                  className="rounded-xl bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+                >
+                  Buy tokens or upgrade
+                </Link>
+                <Link
+                  href="/account"
+                  className="rounded-xl border border-zinc-300 px-6 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-900"
+                >
+                  View account
+                </Link>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="mt-12 rounded-2xl border border-zinc-200 bg-gradient-to-br from-zinc-50 to-white p-8 text-center">
+              <h2 className="text-xl font-bold text-zinc-900">Need more than 5 transcripts per day?</h2>
+              <p className="mt-2 text-zinc-600">
+                Create a free account and get 25 transcripts per month, SRT/VTT export, AI organization, and full API access.
+              </p>
+              <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <Link
+                  href="/signup?next=/tools/youtube-transcript"
+                  className="rounded-xl bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+                >
+                  Create Free Account
+                </Link>
+                <Link
+                  href="/products/youtube"
+                  className="rounded-xl border border-zinc-300 px-6 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-900"
+                >
+                  View API Docs
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>
