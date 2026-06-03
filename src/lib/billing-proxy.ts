@@ -1,10 +1,15 @@
-import { cookies } from 'next/headers';
+import { cookies, headers as requestHeaders } from 'next/headers';
 import { randomBytes } from 'crypto';
+import { isCrossOriginStateChange } from '@three-api/shared';
 
 // Server-side base used for Stripe success/cancel redirects. Must share an origin
 // with the API's PUBLIC_BASE_URL (the API rejects checkout URLs whose origin
 // differs). Override via NEXT_PUBLIC_SITE_URL in non-prod environments.
 export const SITE_URL = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'https://apiscout.net';
+
+// Server-owned legal version — must match src/config/legal.ts BUNDLED_TERMS_VERSION.
+// When the legal docs change, update both places atomically.
+const TERMS_VERSION = '2026-06-02-2026-06-02-2026-06-02';
 
 function apiBase(): string {
   return (
@@ -35,6 +40,11 @@ export async function proxyBillingCheckout(
       status: 401,
       body: { error: { code: 'unauthorized', message: 'Please sign in to continue.' } },
     };
+  }
+
+  // FIX-0105: reject provably cross-origin state changes.
+  if (isCrossOriginStateChange(await requestHeaders())) {
+    return { status: 403, body: { error: { code: 'forbidden', message: 'Cross-origin request blocked.' } } };
   }
 
   const base = apiBase();
@@ -72,6 +82,8 @@ export async function proxyBillingCheckout(
       organization_id: organizationId,
       success_url: `${SITE_URL}/pricing?checkout=success`,
       cancel_url: `${SITE_URL}/pricing?checkout=cancelled`,
+      immediate_delivery_consent: true,
+      terms_version: TERMS_VERSION,
       ...payload,
     }),
   });
