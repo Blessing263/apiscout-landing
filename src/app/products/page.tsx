@@ -14,7 +14,7 @@ const consumerTools = [
 ];
 
 const developerApis = [
-  { href: '/products/youtube', icon: Film, title: 'YouTube Transcript API', desc: 'Extract transcripts programmatically. Supports AI organization, multiple URL formats, and batch processing via your API key.', color: 'text-red-600 bg-red-50' },
+  { href: '/products/youtube', icon: Film, title: 'YouTube Transcript API', desc: 'Extract transcripts programmatically. Supports AI organization, multiple URL formats, SRT/VTT export, and API key authentication.', color: 'text-red-600 bg-red-50' },
   { href: '/products/signup-risk', icon: Shield, title: 'Signup Risk API', desc: 'Score signups for fraud risk in milliseconds. Detect disposable emails, datacenter IPs, and invalid MX records.', color: 'text-blue-600 bg-blue-50' },
   { href: '/products/rendering', icon: Image, title: 'Rendering API', desc: 'Screenshots and PDFs from any URL. Custom viewports, full-page capture, and network idle waiting.', color: 'text-emerald-600 bg-emerald-50' },
   { href: '/products/site-audit', icon: Search, title: 'Site Audit API', desc: 'Technology stack detection, SEO analysis, structured data extraction, and sitemap discovery.', color: 'text-amber-600 bg-amber-50' },

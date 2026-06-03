@@ -4,15 +4,15 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Site Audit API — Test Any Website's Technology Stack & SEO",
-  description: "Detect 100+ technologies, extract SEO metadata, parse structured data, and discover robots.txt directives from any public URL.",
+  description: "Detect 20+ technologies, extract SEO metadata and OG/Twitter cards, parse JSON-LD structured data, and discover robots.txt directives from any public URL. Includes SEO issue warnings.",
   alternates: { canonical: `https://apiscout.net/products/site-audit` },
 };
 
 const features = [
-  { icon: Code, title: 'Technology detection', description: 'Identifies frameworks, CMS, analytics, CDNs, and 100+ other technologies powering any website.' },
-  { icon: Globe, title: 'SEO metadata extraction', description: 'Extracts title, description, Open Graph tags, Twitter cards, and canonical URLs.' },
-  { icon: Map, title: 'robots.txt & sitemap discovery', description: 'Finds and parses robots.txt directives, discovers XML sitemaps and their contents.' },
-  { icon: FileJson, title: 'Structured data parsing', description: 'Extracts JSON-LD, Microdata, and RDFa structured data for rich search results.' },
+  { icon: Code, title: 'Technology detection', description: 'Identifies 20+ frameworks, CMS platforms, analytics providers, CDNs, and web servers across any website.' },
+  { icon: Globe, title: 'SEO metadata & issues', description: 'Extracts title, description, OG tags, and Twitter cards. Generates actionable SEO warnings for missing or suboptimal tags.' },
+  { icon: Map, title: 'robots.txt & sitemap discovery', description: 'Finds robots.txt directives and discovers XML sitemap URLs for comprehensive site coverage.' },
+  { icon: FileJson, title: 'JSON-LD structured data', description: 'Extracts and parses JSON-LD structured data blocks for rich search results and knowledge graph data.' },
 ];
 
 export default function SiteAuditPage() {

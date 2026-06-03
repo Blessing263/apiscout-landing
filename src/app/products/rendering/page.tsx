@@ -1,4 +1,4 @@
-import { Image, Monitor, FileText, Clock, Maximize } from 'lucide-react';
+import { Image as ImageIcon, Monitor, FileText, Clock, Maximize } from 'lucide-react';
 
 import type { Metadata } from 'next';
 
@@ -21,7 +21,7 @@ export default function RenderingPage() {
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex rounded-xl bg-emerald-50 p-3 text-emerald-600">
-            <Image className="h-6 w-6" />
+            <ImageIcon className="h-6 w-6" />
           </div>
           <h1 className="mt-6 text-4xl font-bold tracking-tight text-zinc-900">Rendering API</h1>
           <p className="mt-4 text-lg text-zinc-600">
