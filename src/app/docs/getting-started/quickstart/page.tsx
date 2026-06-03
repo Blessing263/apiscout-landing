@@ -13,7 +13,7 @@ export default function QuickstartPage() {
       <p className="lead">Make your first API call in under 5 minutes.</p>
 
       <h2>Step 1: Create an account</h2>
-      <p>Sign up at the dashboard to get your free API key. You will start on the Free plan with 100 signup risk checks, 25 renders, and 25 site audits per month.</p>
+      <p>Sign up at the dashboard to get your free API key. The Free plan gives you 25 tokens per month — each API call costs 1 token, regardless of which product you use.</p>
 
       <h2>Step 2: Get your API key</h2>
       <p>After signing up, go to the API Keys page in your dashboard and create a key. You will see the full key <strong>only once</strong> — copy and store it securely. Live keys start with <code>sk_live_</code> and test keys start with <code>sk_test_</code>.</p>
@@ -22,7 +22,7 @@ export default function QuickstartPage() {
       <p>Use the key as a Bearer token in the Authorization header:</p>
 
       <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-4 text-sm text-zinc-200">
-{`curl -X POST https://api.example.com/v1/signup-risk/check \\
+{`curl -X POST https://api.apiscout.net/v1/signup-risk/check \\
   -H "Authorization: Bearer sk_test_your_key_here" \\
   -H "Content-Type: application/json" \\
   -d '{"email": "user@example.com"}'`}

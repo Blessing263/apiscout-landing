@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Terminal, Key, BookOpen, Code, Shield, Image, Search, Film, ArrowRight, Zap, BarChart3, CreditCard } from 'lucide-react';
+import { Terminal, Key, Code, Shield, Image, Search, Film, ArrowRight, BarChart3 } from 'lucide-react';
 
 import type { Metadata } from 'next';
 
@@ -17,7 +17,7 @@ const apis = [
 ];
 
 const steps = [
-  { step: 1, icon: Key, title: 'Create an account', desc: 'Sign up with Google or email. You get a free organization with 25 transcripts, 100 signup risk checks, 25 renders, and 25 site audits per month.' },
+  { step: 1, icon: Key, title: 'Create an account', desc: 'Sign up with Google or email. The Free plan gives you 25 tokens per month — each API call costs 1 token across any product.' },
   { step: 2, icon: Terminal, title: 'Get your API key', desc: 'Create a live or test API key from the dashboard. Use it as a Bearer token in the Authorization header.' },
   { step: 3, icon: Code, title: 'Make your first request', desc: 'Send a POST request to any product endpoint. The API returns JSON with the data you need.' },
   { step: 4, icon: BarChart3, title: 'Track usage & scale', desc: 'Monitor usage from the dashboard. Upgrade to Starter, Pro, or Scale when you need more quota.' },
@@ -109,7 +109,7 @@ export default function ForDevelopersPage() {
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-zinc-900">Ready to build?</h2>
           <p className="mt-4 text-lg text-zinc-600">
-            Start with the free tier — 25 YouTube transcripts, 100 signup risk checks, 25 renders, and 25 site audits per month.
+            Start with the free tier — 25 tokens per month across all products.
           </p>
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <Link

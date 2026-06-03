@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Film, Shield, Image, Search } from 'lucide-react';
+import { ArrowRight, Film, Shield, Image as ImageIcon, Search } from 'lucide-react';
 
 import type { Metadata } from 'next';
 
@@ -42,7 +42,7 @@ export default function DocsIndexPage() {
 
         <Link href="/docs/rendering"
           className="group rounded-xl border border-emerald-100 bg-white p-6 transition-shadow hover:shadow-md">
-          <div className="inline-flex rounded-lg bg-emerald-50 p-2 text-emerald-600"><Image className="h-5 w-5" /></div>
+          <div className="inline-flex rounded-lg bg-emerald-50 p-2 text-emerald-600"><ImageIcon className="h-5 w-5" /></div>
           <h2 className="mt-3 font-semibold text-zinc-900">Rendering API</h2>
           <p className="mt-2 text-sm text-zinc-600">Capture screenshots and generate PDFs with headless Chrome.</p>
         </Link>

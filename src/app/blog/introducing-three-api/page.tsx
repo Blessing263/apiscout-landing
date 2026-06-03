@@ -21,7 +21,7 @@ export default function BlogPostPage() {
         <li><strong>Site Audit:</strong> technology stack detection, SEO metadata extraction, robots.txt and sitemap discovery, and JSON-LD structured data parsing.</li>
       </ul>
       <h2>Get started</h2>
-      <p>Sign up at the dashboard, create an API key, and make your first request in under 5 minutes. The free plan includes 100 signup risk checks, 25 renders, and 25 site audits per month.</p>
+      <p>Sign up at the dashboard, create an API key, and make your first request in under 5 minutes. The free plan includes 25 tokens per month across all four products.</p>
     </div>
   );
 }
