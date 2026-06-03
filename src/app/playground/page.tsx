@@ -14,6 +14,13 @@ const endpoints = [
     ],
   },
   {
+    group: 'Content Extraction',
+    items: [
+      { method: 'POST', path: '/v1/content/extract', label: 'Extract page as Markdown',
+        body: '{\n  "url": "https://example.com/article",\n  "extract_mode": "article",\n  "organize": false\n}' },
+    ],
+  },
+  {
     group: 'Signup Risk',
     items: [
       { method: 'POST', path: '/v1/signup-risk/check', label: 'Check signup risk',

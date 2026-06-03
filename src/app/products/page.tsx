@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Film, Shield, Image, Search, Zap, Terminal, ArrowRight } from 'lucide-react';
+import { Film, Shield, Image, Search, Zap, Terminal, ArrowRight, FileText } from 'lucide-react';
 
 import type { Metadata } from 'next';
 
@@ -15,6 +15,7 @@ const consumerTools = [
 
 const developerApis = [
   { href: '/products/youtube', icon: Film, title: 'YouTube Transcript API', desc: 'Extract transcripts programmatically. Supports AI organization, multiple URL formats, SRT/VTT export, and API key authentication.', color: 'text-red-600 bg-red-50' },
+  { href: '/products/content-extraction', icon: FileText, title: 'Content Extraction API', desc: 'Convert any URL into clean Markdown. JavaScript-rendered pages, article isolation, and optional AI organization.', color: 'text-violet-600 bg-violet-50' },
   { href: '/products/signup-risk', icon: Shield, title: 'Signup Risk API', desc: 'Score signups for fraud risk in milliseconds. Detect disposable emails, datacenter IPs, and invalid MX records.', color: 'text-blue-600 bg-blue-50' },
   { href: '/products/rendering', icon: Image, title: 'Rendering API', desc: 'Screenshots and PDFs from any URL. Custom viewports, full-page capture, and network idle waiting.', color: 'text-emerald-600 bg-emerald-50' },
   { href: '/products/site-audit', icon: Search, title: 'Site Audit API', desc: 'Technology stack detection, SEO analysis, structured data extraction, and sitemap discovery.', color: 'text-amber-600 bg-amber-50' },
