@@ -14,7 +14,7 @@ export default function SignupRiskOverviewPage() {
 
       <h2>What it checks</h2>
       <ul>
-        <li><strong>Disposable domains:</strong> 85+ known disposable email providers (guerrillamail, mailinator, etc.)</li>
+        <li><strong>Disposable domains:</strong> a community-maintained blocklist of 5,700+ disposable email providers (guerrillamail, mailinator, etc.)</li>
         <li><strong>Free providers:</strong> Gmail, Yahoo, Outlook, and 30+ other free email services — slight risk signal.</li>
         <li><strong>Role accounts:</strong> 50+ patterns like admin@, info@, support@, noreply@.</li>
         <li><strong>MX validation:</strong> Verifies the domain has working mail servers.</li>

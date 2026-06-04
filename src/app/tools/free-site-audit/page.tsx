@@ -53,10 +53,10 @@ export default function FreeSiteAuditTool() {
     setLoading(true); setError(''); setResult(null); setFullReport(null);
     setProgressStage(0);
 
-    // Simulate progress stages while waiting
+    // Advance the progress animation while we enqueue + poll the worker.
     const progressInterval = setInterval(() => {
       setProgressStage((s) => Math.min(s + 1, PROGRESS_STAGES.length - 2));
-    }, 800);
+    }, 1500);
 
     try {
       const res = await fetch('/api/playground/proxy', {
@@ -64,14 +64,37 @@ export default function FreeSiteAuditTool() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ method: 'POST', path: '/v1/site-audit/report/preview', body: { url }, apiKey: '' }),
       });
-      clearInterval(progressInterval);
-      setProgressStage(PROGRESS_STAGES.length - 1);
       const data = await res.json();
-      if (res.ok) setResult(data);
-      else if (res.status === 429) setError('Free limit reached — 5 per day.');
-      else setError(data?.error?.message ?? 'Could not audit this site.');
-    } catch { clearInterval(progressInterval); setError('Something went wrong.'); }
-    finally { setLoading(false); }
+      if (res.status === 429) { setError('Free limit reached — 5 per day.'); return; }
+      if (!res.ok || !data?.job_id) { setError(data?.error?.message ?? 'Could not audit this site.'); return; }
+      const report = await pollReportJob(data.job_id as string);
+      setProgressStage(PROGRESS_STAGES.length - 1);
+      setResult(report as unknown as PreviewReport);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+    } finally {
+      clearInterval(progressInterval);
+      setLoading(false);
+    }
+  }
+
+  // Poll a queued report/preview job until it finishes. The expensive Lighthouse
+  // run happens in the worker, so this can take a number of seconds.
+  async function pollReportJob(jobId: string): Promise<Record<string, unknown>> {
+    const deadline = Date.now() + 45000;
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const res = await fetch('/api/playground/proxy', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method: 'GET', path: `/v1/site-audit/reports/${jobId}`, apiKey: '' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? 'Could not fetch report status.');
+      if (data?.status === 'done') return data as Record<string, unknown>;
+      if (data?.status === 'failed') throw new Error(data?.error?.message ?? 'The audit could not be completed.');
+    }
+    throw new Error('The audit timed out. Please try again.');
   }
 
   async function handleBuyReport() {
@@ -84,11 +107,15 @@ export default function FreeSiteAuditTool() {
         body: JSON.stringify({ method: 'POST', path: '/v1/site-audit/report', body: { url }, apiKey: '' }),
       });
       const data = await res.json();
-      if (res.ok) setFullReport({ screenshotDesktop: data.screenshotDesktop || '', screenshotMobile: data.screenshotMobile || '', reportHtml: data.reportHtml || '' });
-      else if (res.status === 429) setError('Insufficient tokens. Top up or upgrade.');
-      else setError(data?.error?.message ?? 'Purchase failed.');
-    } catch { setError('Purchase failed.'); }
-    finally { setBuying(false); }
+      if (res.status === 429) { setError(data?.error?.message ?? 'Insufficient tokens. Top up or upgrade.'); return; }
+      if (!res.ok || !data?.job_id) { setError(data?.error?.message ?? 'Purchase failed.'); return; }
+      const report = await pollReportJob(data.job_id as string);
+      setFullReport({ screenshotDesktop: '', screenshotMobile: '', reportHtml: (report.reportHtml as string) || '' });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Purchase failed.');
+    } finally {
+      setBuying(false);
+    }
   }
 
   function handleDownload() {

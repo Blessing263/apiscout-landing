@@ -22,13 +22,18 @@ import { cookies } from 'next/headers';
 type Validator = (body: unknown) => string | null;
 
 interface PlaygroundOp {
-  method: 'POST';
-  path: string;
+  method: 'POST' | 'GET';
+  /** Exact backend path (POST ops). Mutually exclusive with `match`. */
+  path?: string;
+  /** Pattern for dynamic paths (e.g. poll-by-id GET ops). The matched path is
+   *  forwarded verbatim after the origin assertion below. */
+  match?: RegExp;
   /** May the signed-in session JWT be forwarded for this op? */
   sessionAuth: boolean;
   /** May a caller-supplied API key be forwarded for this op? */
   apiKeyAuth: boolean;
-  validate: Validator;
+  /** Body validator (POST ops). Omitted for bodyless GET polls. */
+  validate?: Validator;
 }
 
 function asObject(body: unknown): Record<string, unknown> | null {
@@ -66,12 +71,17 @@ const OPERATIONS: readonly PlaygroundOp[] = [
   { method: 'POST', path: '/v1/site-audit/check', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/report/preview', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/report', sessionAuth: true, apiKeyAuth: false, validate: requireUrl },
+  // Poll a queued report/preview job by id. Forwarding the session JWT lets the
+  // backend verify ownership of full (paid) reports; preview jobs are public.
+  { method: 'GET', match: /^\/v1\/site-audit\/reports\/[A-Za-z0-9_-]{1,80}$/, sessionAuth: true, apiKeyAuth: false },
   { method: 'POST', path: '/v1/signup-risk/check/public', sessionAuth: false, apiKeyAuth: false, validate: requireEmail },
   { method: 'POST', path: '/v1/render/screenshot/public', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/check/public', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
 ];
 
-const OP_BY_PATH = new Map<string, PlaygroundOp>(OPERATIONS.map((op) => [op.path, op]));
+const OP_BY_PATH = new Map<string, PlaygroundOp>(
+  OPERATIONS.filter((op): op is PlaygroundOp & { path: string } => typeof op.path === 'string').map((op) => [op.path, op]),
+);
 
 const REQUEST_TIMEOUT_MS = 45_000;
 
@@ -88,18 +98,23 @@ export async function POST(request: Request): Promise<NextResponse> {
     return errorResponse('invalid_request', 'Request body must be valid JSON.', 400);
   }
 
-  // 2. Resolve and validate the operation against the allowlist.
+  // 2. Resolve and validate the operation against the allowlist. Exact-path POST
+  //    ops match first; pattern ops (dynamic GET polls) are matched by method+regex.
   const path = typeof payload.path === 'string' ? payload.path : '';
-  const op = OP_BY_PATH.get(path);
+  const op =
+    OP_BY_PATH.get(path) ??
+    OPERATIONS.find((candidate) => candidate.match !== undefined && candidate.method === payload.method && candidate.match.test(path));
   if (!op) {
     return errorResponse('unknown_operation', 'This operation is not available in the playground.', 400);
   }
   if (payload.method !== op.method) {
     return errorResponse('method_not_allowed', `This operation requires ${op.method}.`, 405);
   }
-  const validationError = op.validate(payload.body);
-  if (validationError) {
-    return errorResponse('validation_error', validationError, 400);
+  if (op.validate) {
+    const validationError = op.validate(payload.body);
+    if (validationError) {
+      return errorResponse('validation_error', validationError, 400);
+    }
   }
 
   // 3. Build the target URL and assert it stays on the backend origin.
@@ -110,7 +125,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   let target: URL;
   let baseOrigin: string;
   try {
-    target = new URL(op.path, apiBase);
+    // Exact-path ops use their fixed path; pattern ops forward the (already
+    // regex-validated) requested path verbatim.
+    target = new URL(op.path ?? path, apiBase);
     baseOrigin = new URL(apiBase).origin;
   } catch {
     console.error('[playground-proxy] invalid API base URL configuration');
@@ -149,7 +166,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     upstream = await fetch(target, {
       method: op.method,
       headers,
-      body: JSON.stringify(payload.body ?? {}),
+      // GET polls carry no body; only POST ops forward the JSON envelope body.
+      body: op.method === 'POST' ? JSON.stringify(payload.body ?? {}) : undefined,
       signal: controller.signal,
       cache: 'no-store',
     });

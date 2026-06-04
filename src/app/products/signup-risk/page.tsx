@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const features = [
-  { icon: Mail, title: 'Disposable email detection', description: 'Catches 85+ disposable email domains including guerrillamail, mailinator, and temporary addresses.' },
+  { icon: Mail, title: 'Disposable email detection', description: 'Matches every domain against a community-maintained blocklist of 5,700+ disposable providers including guerrillamail, mailinator, and temporary addresses.' },
   { icon: Shield, title: 'Role account detection', description: 'Flags admin@, info@, support@ and 50+ other role-based account patterns.' },
   { icon: Globe, title: 'MX record validation', description: 'Verifies the email domain has working mail servers before accepting the signup.' },
   { icon: Database, title: 'IP intelligence', description: 'Detects datacenter IPs, VPNs, and proxies to identify potential fraud sources.' },
