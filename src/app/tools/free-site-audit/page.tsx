@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Loader2, ArrowRight, Zap, Gauge, Eye, BarChart3, ShieldAlert } from 'lucide-react';
+import { Search, Loader2, ArrowRight, Zap, Gauge, Eye, BarChart3, ShieldAlert, FileDown, ShoppingCart } from 'lucide-react';
 
 interface PreviewReport {
   scores: { performance: number | null; accessibility: number | null; seo: number | null; bestPractices: number | null };
@@ -15,39 +15,104 @@ interface PreviewReport {
   fullReportTokenCost: number;
 }
 
+const PROGRESS_STAGES = [
+  { key: 'fetching', label: 'Loading page…' },
+  { key: 'screenshot', label: 'Capturing screenshots…' },
+  { key: 'performance', label: 'Measuring performance…' },
+  { key: 'technology', label: 'Detecting technologies…' },
+  { key: 'seo', label: 'Analyzing SEO…' },
+  { key: 'done', label: 'Report ready' },
+];
+
+function scoreColor(s: number | null): string {
+  if (s === null) return 'bg-zinc-100 text-zinc-400';
+  if (s >= 90) return 'bg-emerald-100 text-emerald-700';
+  if (s >= 50) return 'bg-amber-100 text-amber-700';
+  return 'bg-red-100 text-red-700';
+}
+
 export default function FreeSiteAuditTool() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  const [progressStage, setProgressStage] = useState(0);
   const [result, setResult] = useState<PreviewReport | null>(null);
   const [error, setError] = useState('');
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [buying, setBuying] = useState(false);
+  const [fullReport, setFullReport] = useState<{ screenshotDesktop: string; screenshotMobile: string } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((d) => setSignedIn(d?.authenticated === true))
+      .catch(() => setSignedIn(false));
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true); setError(''); setResult(null);
+    setLoading(true); setError(''); setResult(null); setFullReport(null);
+    setProgressStage(0);
+
+    // Simulate progress stages while waiting
+    const progressInterval = setInterval(() => {
+      setProgressStage((s) => Math.min(s + 1, PROGRESS_STAGES.length - 2));
+    }, 800);
+
     try {
       const res = await fetch('/api/playground/proxy', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ method: 'POST', path: '/v1/site-audit/report/preview', body: { url }, apiKey: '' }),
       });
+      clearInterval(progressInterval);
+      setProgressStage(PROGRESS_STAGES.length - 1);
       const data = await res.json();
       if (res.ok) setResult(data);
-      else if (res.status === 429) setError('Free limit reached — 5 per day. Create a free account for 25 tokens/month.');
+      else if (res.status === 429) setError('Free limit reached — 5 per day.');
       else setError(data?.error?.message ?? 'Could not audit this site.');
-    } catch { setError('Something went wrong.'); }
+    } catch { clearInterval(progressInterval); setError('Something went wrong.'); }
     finally { setLoading(false); }
   }
 
-  function scoreColor(s: number | null): string {
-    if (s === null) return 'bg-zinc-100 text-zinc-400';
-    if (s >= 90) return 'bg-emerald-100 text-emerald-700';
-    if (s >= 50) return 'bg-amber-100 text-amber-700';
-    return 'bg-red-100 text-red-700';
+  async function handleBuyReport() {
+    if (!result) return;
+    setBuying(true); setError('');
+    try {
+      const res = await fetch('/api/playground/proxy', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method: 'POST', path: '/v1/site-audit/report', body: { url }, apiKey: '' }),
+      });
+      const data = await res.json();
+      if (res.ok) setFullReport({ screenshotDesktop: data.screenshotDesktop, screenshotMobile: data.screenshotMobile });
+      else if (res.status === 429) setError('Insufficient tokens. Top up or upgrade.');
+      else setError(data?.error?.message ?? 'Purchase failed.');
+    } catch { setError('Purchase failed.'); }
+    finally { setBuying(false); }
   }
 
-  function scoreGauge(s: number | null): string {
-    if (s === null) return '0%';
-    return `${s}%`;
+  function handleDownload() {
+    if (!result || !fullReport) return;
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Site Audit: ${result.seoTitle}</title>
+<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;color:#18181b}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:2rem;color:#3f3f46}
+.score{display:inline-block;padding:0.25rem 0.75rem;border-radius:999px;font-weight:700;font-size:1.25rem}
+.green{background:#dcfce7;color:#166534}.amber{background:#fef3c7;color:#92400e}
+.issue{font-size:0.875rem;padding:0.25rem 0}img{max-width:100%;border-radius:0.5rem;margin:1rem 0}
+</style></head><body>
+<h1>Site Audit Report</h1><p>URL: ${result.seoTitle} · ${new Date().toISOString().slice(0,10)}</p>
+<h2>Scores</h2>
+${Object.entries(result.scores).map(([k,v]) => `<span class="score ${v && v>=90?'green':'amber'}">${k}: ${v ?? '—'}</span> `).join('')}
+<h2>Technologies</h2><p>${result.topTechnologies.join(', ')}</p>
+<h2>Issues</h2>${result.seoIssues.map(i => `<div class="issue">· ${i.message}</div>`).join('')}
+${fullReport.screenshotDesktop ? `<h2>Desktop Screenshot</h2><img src="data:image/jpeg;base64,${fullReport.screenshotDesktop}">` : ''}
+${fullReport.screenshotMobile ? `<h2>Mobile Screenshot</h2><img src="data:image/jpeg;base64,${fullReport.screenshotMobile}">` : ''}
+</body></html>`;
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `site-audit-${new Date().toISOString().slice(0,10)}.html`;
+    a.click();
   }
 
   return (
@@ -65,8 +130,28 @@ export default function FreeSiteAuditTool() {
         </button>
       </form>
 
+      {/* Progress feedback */}
+      {loading && (
+        <div className="mt-6 rounded-xl border border-zinc-200 bg-white p-5">
+          <div className="space-y-2">
+            {PROGRESS_STAGES.map((stage, i) => (
+              <div key={stage.key} className={`flex items-center gap-3 text-sm transition-opacity ${i > progressStage ? 'opacity-30' : ''}`}>
+                {i < progressStage ? (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-xs text-emerald-600">✓</span>
+                ) : i === progressStage ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+                ) : (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-100 text-xs text-zinc-300">○</span>
+                )}
+                <span className={i === progressStage ? 'font-medium text-zinc-700' : 'text-zinc-400'}>{stage.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {error && <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}
-        {error.includes('limit') && <Link href="/signup?next=/tools/free-site-audit" className="ml-2 font-semibold underline">Create free account <ArrowRight className="inline h-3 w-3" /></Link>}
+        {error.includes('limit') && !signedIn && <Link href="/signup?next=/tools/free-site-audit" className="ml-2 font-semibold underline">Create free account <ArrowRight className="inline h-3 w-3" /></Link>}
       </div>}
 
       {result && (
@@ -89,7 +174,6 @@ export default function FreeSiteAuditTool() {
             ))}
           </div>
 
-          {/* SEO basics */}
           {result.seoTitle && (
             <div className="rounded-xl border border-zinc-200 bg-white p-4">
               <h3 className="text-xs font-semibold text-zinc-400 uppercase">Title</h3>
@@ -103,7 +187,6 @@ export default function FreeSiteAuditTool() {
             </div>
           )}
 
-          {/* Technologies */}
           {result.topTechnologies.length > 0 && (
             <div className="rounded-xl border border-zinc-200 bg-white p-4">
               <h3 className="text-xs font-semibold text-zinc-400 uppercase">Technologies detected</h3>
@@ -113,7 +196,6 @@ export default function FreeSiteAuditTool() {
             </div>
           )}
 
-          {/* SEO Issues teaser */}
           {result.seoIssues.length > 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
               <h3 className="text-xs font-semibold text-amber-700 uppercase">SEO Issues found ({result.seoIssues.length})</h3>
@@ -123,24 +205,48 @@ export default function FreeSiteAuditTool() {
             </div>
           )}
 
-          {/* Buy CTA */}
-          <div className="rounded-2xl border-2 border-zinc-900 bg-zinc-900 p-6 text-center text-white">
-            <h2 className="text-xl font-bold">Unlock the full report</h2>
-            <p className="mt-2 text-sm text-zinc-300">
-              Get detailed audits, Core Web Vitals, desktop + mobile screenshots, and 50+ technology signals.
-            </p>
-            <p className="mt-1 text-xs text-zinc-400">{result.fullReportTokenCost} tokens per report.</p>
-            <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-              <Link href="/signup?next=/tools/free-site-audit"
-                className="rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-100">
-                Get API Access
-              </Link>
-              <Link href="/pricing"
-                className="rounded-xl border border-zinc-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-zinc-500">
-                View Pricing
-              </Link>
+          {/* Purchase / Download section */}
+          {fullReport ? (
+            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
+              <h2 className="text-xl font-bold text-emerald-800">Report purchased</h2>
+              <p className="mt-2 text-sm text-emerald-700">10 tokens deducted. Download your report below.</p>
+              <button onClick={handleDownload}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700">
+                <FileDown className="h-4 w-4" /> Download Report (.html)
+              </button>
             </div>
-          </div>
+          ) : signedIn ? (
+            <div className="rounded-2xl border-2 border-zinc-900 bg-zinc-900 p-6 text-center text-white">
+              <h2 className="text-xl font-bold">Unlock the full report</h2>
+              <p className="mt-2 text-sm text-zinc-300">
+                Get detailed audits, Core Web Vitals, 2 screenshots, and 50+ technology signals.
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">10 tokens will be deducted from your wallet.</p>
+              <button onClick={handleBuyReport} disabled={buying}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-100 disabled:opacity-50">
+                {buying ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
+                {buying ? 'Purchasing…' : 'Buy Full Report · 10 tokens'}
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-2xl border-2 border-zinc-900 bg-zinc-900 p-6 text-center text-white">
+              <h2 className="text-xl font-bold">Unlock the full report</h2>
+              <p className="mt-2 text-sm text-zinc-300">
+                Get detailed audits, Core Web Vitals, desktop + mobile screenshots, and 50+ technology signals.
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">10 tokens per report — sign up for 25 free tokens/month.</p>
+              <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+                <Link href="/signup?next=/tools/free-site-audit"
+                  className="rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-100">
+                  Create Free Account
+                </Link>
+                <Link href="/pricing"
+                  className="rounded-xl border border-zinc-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:border-zinc-500">
+                  View Pricing
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
