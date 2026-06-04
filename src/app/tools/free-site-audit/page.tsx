@@ -57,7 +57,7 @@ export default function FreeSiteAuditTool() {
       <p className="mt-2 text-center text-sm text-zinc-400"><Zap className="inline h-3.5 w-3.5" /> 5 free per day. Full report: 10 tokens.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 flex gap-3">
-        <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" required
+        <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="example.com" required
           className="flex-1 rounded-xl border border-zinc-300 px-4 py-3 text-sm focus:border-zinc-900 focus:outline-none" />
         <button type="submit" disabled={loading}
           className="rounded-xl bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-50">
