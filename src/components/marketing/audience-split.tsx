@@ -21,33 +21,27 @@ export function AudienceSplit() {
             <div className="inline-flex rounded-xl bg-red-100 p-3 text-red-600">
               <Film className="h-7 w-7" />
             </div>
-            <h3 className="mt-5 text-2xl font-bold text-zinc-900">I want to extract a transcript</h3>
+            <h3 className="mt-5 text-2xl font-bold text-zinc-900">Use our free tools</h3>
             <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-              Paste a YouTube link and get the full transcript instantly. No account, no API key, no hassle.
-              AI-organized notes available with one click.
+              No account, no API key, no credit card. Try any of our tools right now — 5 free per day each.
             </p>
 
-            <ul className="mt-6 space-y-2">
+            <div className="mt-6 grid gap-2">
               {[
-                'Instant transcript extraction',
-                'AI-organized notes',
-                'Copy & download as TXT',
-                '5 free transcripts per day',
-                'No credit card or sign-up',
-              ].map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm text-zinc-600">
-                  <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
-                  {f}
-                </li>
+                { href: '/tools/youtube-transcript', label: 'YouTube Transcript Extractor', desc: 'Get transcript + AI notes from any video' },
+                { href: '/tools/webpage-to-markdown', label: 'Webpage to Markdown', desc: 'Convert any URL to clean Markdown' },
+                { href: '/tools/email-risk-check', label: 'Email Risk Checker', desc: 'Check for disposable & role accounts' },
+                { href: '/tools/free-screenshot', label: 'Free Screenshot Tool', desc: 'Capture any page as PNG' },
+                { href: '/tools/free-site-audit', label: 'Free Site Auditor', desc: 'See tech stack & SEO issues' },
+              ].map((t) => (
+                <Link key={t.href} href={t.href}
+                  className="flex items-center justify-between rounded-lg bg-white px-4 py-3 text-sm transition-colors hover:bg-red-50">
+                  <div><span className="font-medium text-zinc-800">{t.label}</span>
+                    <span className="ml-2 text-xs text-zinc-400 hidden sm:inline">{t.desc}</span></div>
+                  <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0 text-red-500" />
+                </Link>
               ))}
-            </ul>
-
-            <Link
-              href="/tools/youtube-transcript"
-              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-700"
-            >
-              Try the Transcript Tool <ArrowRight className="h-4 w-4" />
-            </Link>
+            </div>
           </div>
 
           {/* Developer Path */}
