@@ -64,6 +64,7 @@ const OPERATIONS: readonly PlaygroundOp[] = [
   { method: 'POST', path: '/v1/render/screenshot', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
   { method: 'POST', path: '/v1/render/pdf', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/check', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
+  { method: 'POST', path: '/v1/site-audit/report/preview', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
   { method: 'POST', path: '/v1/signup-risk/check/public', sessionAuth: false, apiKeyAuth: false, validate: requireEmail },
   { method: 'POST', path: '/v1/render/screenshot/public', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/check/public', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
