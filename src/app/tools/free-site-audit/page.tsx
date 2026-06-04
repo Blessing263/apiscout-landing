@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Loader2, ArrowRight, Zap, Gauge, Eye, BarChart3, ShieldAlert, FileDown, ShoppingCart } from 'lucide-react';
+import { Loader2, ArrowRight, Zap, Gauge, Eye, BarChart3, ShieldAlert, BadgeCheck, FileDown, ShoppingCart } from 'lucide-react';
 
 interface PreviewReport {
-  scores: { performance: number | null; accessibility: number | null; seo: number | null; security: number | null };
+  scores: { performance: number | null; accessibility: number | null; seo: number | null; security: number | null; bestPractices: number | null };
   topAudits: Array<{ title: string; score: number | null; displayValue?: string }>;
   topTechnologies: string[];
   seoTitle: string | null;
@@ -170,11 +170,12 @@ export default function FreeSiteAuditTool() {
       {result && (
         <div className="mt-8 space-y-6">
           {/* Score cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {[
               { icon: Gauge, label: 'Performance', score: result.scores.performance },
               { icon: Eye, label: 'Accessibility', score: result.scores.accessibility },
               { icon: BarChart3, label: 'SEO', score: result.scores.seo },
+              { icon: BadgeCheck, label: 'Best Practices', score: result.scores.bestPractices },
               { icon: ShieldAlert, label: 'Security', score: result.scores.security },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-zinc-200 bg-white p-4 text-center">
