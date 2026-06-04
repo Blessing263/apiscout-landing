@@ -39,7 +39,7 @@ export default function FreeSiteAuditTool() {
   const [error, setError] = useState('');
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [buying, setBuying] = useState(false);
-  const [fullReport, setFullReport] = useState<{ screenshotDesktop: string; screenshotMobile: string } | null>(null);
+  const [fullReport, setFullReport] = useState<{ screenshotDesktop: string; screenshotMobile: string; reportHtml: string } | null>(null);
 
   useEffect(() => {
     fetch('/api/auth/me', { credentials: 'include' })
@@ -84,7 +84,7 @@ export default function FreeSiteAuditTool() {
         body: JSON.stringify({ method: 'POST', path: '/v1/site-audit/report', body: { url }, apiKey: '' }),
       });
       const data = await res.json();
-      if (res.ok) setFullReport({ screenshotDesktop: data.screenshotDesktop, screenshotMobile: data.screenshotMobile });
+      if (res.ok) setFullReport({ screenshotDesktop: data.screenshotDesktop || '', screenshotMobile: data.screenshotMobile || '', reportHtml: data.reportHtml || '' });
       else if (res.status === 429) setError('Insufficient tokens. Top up or upgrade.');
       else setError(data?.error?.message ?? 'Purchase failed.');
     } catch { setError('Purchase failed.'); }
@@ -92,27 +92,13 @@ export default function FreeSiteAuditTool() {
   }
 
   function handleDownload() {
-    if (!result || !fullReport) return;
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Site Audit: ${result.seoTitle}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;color:#18181b}
-h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:2rem;color:#3f3f46}
-.score{display:inline-block;padding:0.25rem 0.75rem;border-radius:999px;font-weight:700;font-size:1.25rem}
-.green{background:#dcfce7;color:#166534}.amber{background:#fef3c7;color:#92400e}
-.issue{font-size:0.875rem;padding:0.25rem 0}img{max-width:100%;border-radius:0.5rem;margin:1rem 0}
-</style></head><body>
-<h1>Site Audit Report</h1><p>URL: ${result.seoTitle} · ${new Date().toISOString().slice(0,10)}</p>
-<h2>Scores</h2>
-${Object.entries(result.scores).map(([k,v]) => `<span class="score ${v && v>=90?'green':'amber'}">${k}: ${v ?? '—'}</span> `).join('')}
-<h2>Technologies</h2><p>${result.topTechnologies.join(', ')}</p>
-<h2>Issues</h2>${result.seoIssues.map(i => `<div class="issue">· ${i.message}</div>`).join('')}
-${fullReport.screenshotDesktop ? `<h2>Desktop Screenshot</h2><img src="data:image/jpeg;base64,${fullReport.screenshotDesktop}">` : ''}
-${fullReport.screenshotMobile ? `<h2>Mobile Screenshot</h2><img src="data:image/jpeg;base64,${fullReport.screenshotMobile}">` : ''}
-</body></html>`;
-    const blob = new Blob([html], { type: 'text/html' });
+    if (!fullReport?.reportHtml) return;
+    const blob = new Blob([fullReport.reportHtml], { type: 'text/html' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `site-audit-${new Date().toISOString().slice(0,10)}.html`;
     a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   return (
