@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@tailwindcss/typography": "^0.5.19",
     "@three-api/shared": "workspace:*",
     "docx": "^9.7.0",
     "jspdf": "^4.2.1",
