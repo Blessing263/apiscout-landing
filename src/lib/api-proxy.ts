@@ -1,5 +1,6 @@
-import { cookies } from 'next/headers';
+import { cookies, headers as requestHeaders } from 'next/headers';
 import { randomBytes } from 'crypto';
+import { isCrossOriginStateChange } from '@three-api/shared';
 
 // Origin used for Stripe return/redirect URLs. Must share an origin with the
 // API's PUBLIC_BASE_URL or the API rejects the redirect. Override in non-prod.
@@ -52,6 +53,13 @@ interface ProxyOptions {
  */
 export async function apiProxy(path: string, opts: ProxyOptions): Promise<ProxyResult> {
   const { token, method = 'GET', body, csrf = false } = opts;
+
+  // FIX-0105: reject provably cross-origin state changes (defense-in-depth on
+  // top of the double-submit CSRF token).
+  if (method !== 'GET' && isCrossOriginStateChange(await requestHeaders())) {
+    return { status: 403, body: { error: { code: 'forbidden', message: 'Cross-origin request blocked.' } } };
+  }
+
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
 
   let payload: string | undefined;

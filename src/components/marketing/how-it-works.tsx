@@ -1,7 +1,7 @@
 const steps = [
   { step: 1, title: 'Paste a YouTube link', description: 'Copy any YouTube URL, paste it into the tool, and click extract. No sign-up, no API key — just the transcript.' },
   { step: 2, title: 'Get your transcript', description: 'Receive the full transcript instantly. Switch to AI-organized view for key topics, quotes, and action items.' },
-  { step: 3, title: 'Scale with the API', description: 'Need more? Create an account to get API access, higher limits, and all four products on one platform.' },
+  { step: 3, title: 'Scale with the API', description: 'Need more? Create an account to get API access, higher limits, and all five products on one platform.' },
 ];
 
 export function HowItWorks() {

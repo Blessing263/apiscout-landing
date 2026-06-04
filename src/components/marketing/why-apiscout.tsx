@@ -1,4 +1,4 @@
-import { Check, X, Film, Shield, Image, Search, Zap, Lock, Sparkles, Users } from 'lucide-react';
+import { Check, X, Zap, Lock, Sparkles, Users } from 'lucide-react';
 
 interface ComparisonRow {
   feature: string;

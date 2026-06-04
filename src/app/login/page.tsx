@@ -42,13 +42,19 @@ export default function LoginPage() {
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
 
   useEffect(() => {
-    const existing = getCsrfFromCookie();
-    if (existing) {
-      setCsrfToken(existing);
-    }
-    fetchCsrfToken().then((t) => {
-      if (t) setCsrfToken(t);
-    });
+    let active = true;
+    // Await before any setState so this effect never sets state synchronously
+    // (react-hooks/set-state-in-effect). Prefer a freshly minted server token,
+    // falling back to an existing cookie value.
+    void (async () => {
+      const fetched = await fetchCsrfToken();
+      if (!active) return;
+      const token = fetched ?? getCsrfFromCookie();
+      if (token) setCsrfToken(token);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {

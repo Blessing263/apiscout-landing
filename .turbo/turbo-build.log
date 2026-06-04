@@ -1,0 +1,88 @@
+
+> landing@0.1.0 build /home/blessing/api/frontend/apps/landing
+> next build
+
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/blessing/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/blessing/api/frontend/pnpm-workspace.yaml
+   * /home/blessing/api/pnpm-workspace.yaml
+
+▲ Next.js 16.2.6 (Turbopack)
+- Environments: .env.local, .env.production
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 45s
+  Running TypeScript ...
+  Finished TypeScript in 22.5s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/56) ...
+  Generating static pages using 11 workers (14/56) 
+  Generating static pages using 11 workers (28/56) 
+  Generating static pages using 11 workers (42/56) 
+✓ Generating static pages using 11 workers (56/56) in 2.1s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /account
+├ ƒ /api/auth/csrf
+├ ƒ /api/auth/google
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/me
+├ ƒ /api/auth/signup
+├ ƒ /api/billing/checkout
+├ ƒ /api/billing/portal
+├ ƒ /api/billing/tokens/checkout
+├ ƒ /api/keys
+├ ƒ /api/keys/[id]
+├ ƒ /api/playground/proxy
+├ ƒ /api/wallet
+├ ○ /blog
+├ ○ /blog/introducing-three-api
+├ ○ /docs
+├ ○ /docs/error-codes
+├ ○ /docs/getting-started/authentication
+├ ○ /docs/getting-started/errors
+├ ○ /docs/getting-started/quickstart
+├ ○ /docs/getting-started/rate-limits
+├ ○ /docs/rendering
+├ ○ /docs/rendering/pdf
+├ ○ /docs/rendering/screenshot
+├ ○ /docs/sdks
+├ ○ /docs/signup-risk
+├ ○ /docs/signup-risk/endpoint
+├ ○ /docs/signup-risk/risk-score-guide
+├ ○ /docs/site-audit
+├ ○ /docs/site-audit/endpoint
+├ ○ /docs/youtube-transcript
+├ ○ /docs/youtube-transcript/endpoint
+├ ○ /for-developers
+├ ○ /free-youtube-transcript-extractor
+├ ○ /legal/acceptable-use
+├ ○ /legal/privacy
+├ ○ /legal/terms
+├ ○ /login
+├ ○ /playground
+├ ƒ /pricing
+├ ○ /products
+├ ○ /products/rendering
+├ ○ /products/signup-risk
+├ ○ /products/site-audit
+├ ○ /products/youtube
+├ ○ /robots.txt
+├ ○ /signup
+├ ○ /sitemap.xml
+├ ○ /tools/youtube-transcript
+├ ○ /youtube-transcript-api
+├ ○ /youtube-transcript-api-for-ai-agents
+└ ○ /youtube-transcript-to-markdown
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
