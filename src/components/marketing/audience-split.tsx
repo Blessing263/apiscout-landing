@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Film, Terminal, ArrowRight, Zap, Code, Key, BookOpen } from 'lucide-react';
+import { Film, Terminal, ArrowRight, Zap, Code, Key } from 'lucide-react';
 
 export function AudienceSplit() {
   return (
@@ -60,13 +60,13 @@ export function AudienceSplit() {
             </div>
             <h3 className="mt-5 text-2xl font-bold text-zinc-900">I need API access</h3>
             <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-              Integrate YouTube transcripts, signup risk detection, screenshot rendering, and site audits
+              Integrate YouTube transcripts, content extraction, signup risk detection, screenshot rendering, and site audits
               directly into your application with a simple REST API.
             </p>
 
             <ul className="mt-6 space-y-2">
               {[
-                'All four product APIs',
+                'All five product APIs',
                 'Authentication via API keys',
                 'Plans from free to unlimited',
                 'OpenAPI 3.0 spec & docs',
