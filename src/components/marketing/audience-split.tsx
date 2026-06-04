@@ -29,7 +29,6 @@ export function AudienceSplit() {
             <div className="mt-6 grid gap-2">
               {[
                 { href: '/tools/youtube-transcript', label: 'YouTube Transcript Extractor', desc: 'Get transcript + AI notes from any video' },
-                { href: '/tools/webpage-to-markdown', label: 'Webpage to Markdown', desc: 'Convert any URL to clean Markdown' },
                 { href: '/tools/email-risk-check', label: 'Email Risk Checker', desc: 'Check for disposable & role accounts' },
                 { href: '/tools/free-screenshot', label: 'Free Screenshot Tool', desc: 'Capture any page as PNG' },
                 { href: '/tools/free-site-audit', label: 'Free Site Auditor', desc: 'See tech stack & SEO issues' },
@@ -54,13 +53,13 @@ export function AudienceSplit() {
             </div>
             <h3 className="mt-5 text-2xl font-bold text-zinc-900">I need API access</h3>
             <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-              Integrate YouTube transcripts, content extraction, signup risk detection, screenshot rendering, and site audits
+              Integrate YouTube transcripts, signup risk detection, screenshot rendering, and site audits
               directly into your application with a simple REST API.
             </p>
 
             <ul className="mt-6 space-y-2">
               {[
-                'All five product APIs',
+                'All four product APIs',
                 'Authentication via API keys',
                 'Plans from free to unlimited',
                 'OpenAPI 3.0 spec & docs',

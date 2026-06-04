@@ -57,7 +57,7 @@ export function ProductShowcase() {
     <section className="px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <h2 className="text-center text-3xl font-bold tracking-tight text-zinc-900 md:text-4xl">
-          Five products, one platform
+          Four products, one platform
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-zinc-600">
           From YouTube transcripts to fraud detection — everything you need, accessible to everyone.

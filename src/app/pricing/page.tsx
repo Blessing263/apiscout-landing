@@ -23,7 +23,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
           Simple, token-based pricing
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-zinc-600">
-          One token per API call across all five products — transcripts, content extraction, signup risk, rendering, and site audits.
+          One token per API call across all four products — transcripts, signup risk, rendering, and site audits.
           AI-organize costs ~1 token per 28k characters. Plan tokens refresh monthly; top-up packs never expire.
         </p>
         <p className="mx-auto mt-2 text-center text-sm text-zinc-400">
@@ -65,7 +65,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
             <div>
               <dt className="font-semibold text-zinc-900">What is a token?</dt>
               <dd className="mt-2 text-sm text-zinc-600">
-                A token is the unit you spend across all five products. Extracting a transcript, converting
+                A token is the unit you spend across all four products. Extracting a transcript, converting
                 a signup, rendering a screenshot, or auditing a site all cost 1 token each. AI-organizing
                 a transcript costs ~1 token per 28,000 characters (1–8 tokens max).
               </dd>
@@ -88,7 +88,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
               <dt className="font-semibold text-zinc-900">Is there a free option?</dt>
               <dd className="mt-2 text-sm text-zinc-600">
                 Yes — 5 free YouTube transcripts per day with no account. A free account gives you 25 tokens
-                every month to use across all five products, plus AI organize and all export formats.
+                every month to use across all four products, plus AI organize and all export formats.
               </dd>
             </div>
             <div>
