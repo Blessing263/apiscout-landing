@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Search, Loader2, ArrowRight, Zap, Gauge, Eye, BarChart3, ShieldAlert, FileDown, ShoppingCart } from 'lucide-react';
 
 interface PreviewReport {
-  scores: { performance: number | null; accessibility: number | null; seo: number | null; bestPractices: number | null };
+  scores: { performance: number | null; accessibility: number | null; seo: number | null; security: number | null };
   topAudits: Array<{ title: string; score: number | null; displayValue?: string }>;
   topTechnologies: string[];
   seoTitle: string | null;
@@ -148,13 +148,13 @@ export default function FreeSiteAuditTool() {
               { icon: Gauge, label: 'Performance', score: result.scores.performance },
               { icon: Eye, label: 'Accessibility', score: result.scores.accessibility },
               { icon: BarChart3, label: 'SEO', score: result.scores.seo },
-              { icon: ShieldAlert, label: 'Best Practices', score: result.scores.bestPractices },
+              { icon: ShieldAlert, label: 'Security', score: result.scores.security },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-zinc-200 bg-white p-4 text-center">
                 <s.icon className="mx-auto h-5 w-5 text-zinc-400" />
                 <p className="mt-2 text-xs font-medium text-zinc-500">{s.label}</p>
                 <p className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-lg font-bold ${scoreColor(s.score)}`}>
-                  {s.score !== null ? `${s.score}` : '—'}
+                  {s.score != null ? `${s.score}` : '—'}
                 </p>
               </div>
             ))}
