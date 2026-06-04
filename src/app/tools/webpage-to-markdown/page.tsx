@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import ReactMarkdown from 'react-markdown';
 import { FileText, Loader2, ArrowRight, Zap } from 'lucide-react';
 
 export default function WebpageToMarkdownTool() {
@@ -52,7 +53,11 @@ export default function WebpageToMarkdownTool() {
         <div className="mt-6 rounded-xl border border-zinc-200 bg-white p-6">
           <h2 className="font-bold text-zinc-900">{result.title}</h2>
           <p className="mt-1 text-xs text-zinc-400">{result.word_count.toLocaleString()} words</p>
-          <pre className="mt-4 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg bg-zinc-50 p-4 text-sm text-zinc-700">{result.content}</pre>
+          <div className="mt-4 max-h-96 overflow-y-auto rounded-lg border border-zinc-200 bg-white p-5">
+            <div className="prose prose-sm max-w-none prose-headings:text-zinc-900 prose-p:text-zinc-700 prose-a:text-zinc-900">
+              <ReactMarkdown>{result.content}</ReactMarkdown>
+            </div>
+          </div>
         </div>
       )}
 
