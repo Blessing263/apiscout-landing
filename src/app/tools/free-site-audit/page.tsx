@@ -81,7 +81,7 @@ export default function FreeSiteAuditTool() {
   // Poll a queued report/preview job until it finishes. The expensive Lighthouse
   // run happens in the worker, so this can take a number of seconds.
   async function pollReportJob(jobId: string): Promise<Record<string, unknown>> {
-    const deadline = Date.now() + 45000;
+    const deadline = Date.now() + 90000;
     while (Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       const res = await fetch('/api/playground/proxy', {
@@ -119,13 +119,20 @@ export default function FreeSiteAuditTool() {
   }
 
   function handleDownload() {
-    if (!fullReport?.reportHtml) return;
+    if (!fullReport?.reportHtml) {
+      setError('Report data is not available. Please try purchasing again.');
+      return;
+    }
     const blob = new Blob([fullReport.reportHtml], { type: 'text/html' });
+    const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.style.display = 'none';
+    a.href = url;
     a.download = `site-audit-${new Date().toISOString().slice(0,10)}.html`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    document.body.removeChild(a);
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
   }
 
   return (

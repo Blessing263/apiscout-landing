@@ -85,7 +85,7 @@ const OP_BY_PATH = new Map<string, PlaygroundOp>(
   OPERATIONS.filter((op): op is PlaygroundOp & { path: string } => typeof op.path === 'string').map((op) => [op.path, op]),
 );
 
-const REQUEST_TIMEOUT_MS = 45_000;
+const REQUEST_TIMEOUT_MS = 90_000;
 
 function errorResponse(code: string, message: string, status: number): NextResponse {
   return NextResponse.json({ error: { code, message } }, { status });
