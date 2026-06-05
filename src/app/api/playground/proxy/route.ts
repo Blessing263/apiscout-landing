@@ -69,7 +69,9 @@ const OPERATIONS: readonly PlaygroundOp[] = [
   { method: 'POST', path: '/v1/render/screenshot', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
   { method: 'POST', path: '/v1/render/pdf', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/check', sessionAuth: false, apiKeyAuth: true, validate: requireUrl },
-  { method: 'POST', path: '/v1/site-audit/report/preview', sessionAuth: false, apiKeyAuth: false, validate: requireUrl },
+  // Preview sessionAuth=true so signed-in users bypass the anonymous IP rate
+  // limit. The backend's hasValidSession check needs the forwarded session JWT.
+  { method: 'POST', path: '/v1/site-audit/report/preview', sessionAuth: true, apiKeyAuth: false, validate: requireUrl },
   { method: 'POST', path: '/v1/site-audit/report', sessionAuth: true, apiKeyAuth: false, validate: requireUrl },
   // Poll a queued report/preview job by id. Forwarding the session JWT lets the
   // backend verify ownership of full (paid) reports; preview jobs are public.
